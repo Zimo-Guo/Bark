@@ -60,7 +60,8 @@ inline std::filesystem::path get_bin_path() {
 inline void load_config_file()
 {
     assert(std::filesystem::exists(bin_path)); // run param::helper before this function
-    if(bin_path.parent_path().filename() == "bin" || bin_path.parent_path().filename() == "build")
+    const std::string build_dir_name = bin_path.parent_path().filename().string();
+    if(build_dir_name == "bin" || build_dir_name.rfind("build", 0) == 0)
     {
         proj_dir = bin_path.parent_path().parent_path();
         config_dir = proj_dir / "config";
@@ -130,6 +131,11 @@ inline po::variables_map helper(int argc, char** argv)
         ("version,v", "show version")
         ("log", "record log file")
         ("network,n", po::value<std::string>()->default_value(""), "dds network interface")
+        ("auto-circle", po::bool_switch()->default_value(false), "run one automatic circle")
+        ("circle-radius", po::value<float>()->default_value(1.0f), "circle radius in metres")
+        ("circle-speed", po::value<float>()->default_value(0.3f), "forward speed in m/s")
+        ("circle-laps", po::value<float>()->default_value(1.0f), "number of circles; 0 runs continuously")
+        ("circle-direction", po::value<std::string>()->default_value("left"), "left or right")
         ;
 
     po::variables_map vm;

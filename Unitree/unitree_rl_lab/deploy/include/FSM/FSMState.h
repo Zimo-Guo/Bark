@@ -6,6 +6,7 @@
 #include "FSM/BaseState.h"
 #include "isaaclab/devices/keyboard/keyboard.h"
 #include "unitree_joystick_dsl.hpp"
+#include "auto_circle.h"
 
 class FSMState : public BaseState
 {
@@ -57,6 +58,7 @@ public:
     void pre_run()
     {
         lowstate->update();
+        auto_circle.apply_buttons(lowstate->joystick);
         if(keyboard) keyboard->update();
 
         static int imu_log_cycle = 0;

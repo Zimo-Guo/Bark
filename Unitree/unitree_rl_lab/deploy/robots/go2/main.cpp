@@ -32,6 +32,22 @@ int main(int argc, char** argv)
     // Load parameters
     auto vm = param::helper(argc, argv);
 
+    if (vm["auto-circle"].as<bool>())
+    {
+        const float radius = vm["circle-radius"].as<float>();
+        const float speed = vm["circle-speed"].as<float>();
+        const float laps = vm["circle-laps"].as<float>();
+        const std::string direction = vm["circle-direction"].as<std::string>();
+        if (radius < 0.3f || speed <= 0.0f || speed > 1.0f || laps < 0.0f ||
+            (direction != "left" && direction != "right") || speed / radius > 1.5f)
+        {
+            throw std::invalid_argument("Invalid automatic circle parameters");
+        }
+        auto_circle.configure(radius, speed, laps, direction);
+        spdlog::info("Automatic circle: radius={} m, speed={} m/s, laps={}, direction={}",
+                     radius, speed, laps, direction);
+    }
+
     std::cout << " --- Unitree Robotics --- \n";
     std::cout << "     Go2 Controller \n";
 
@@ -56,4 +72,3 @@ int main(int argc, char** argv)
     
     return 0;
 }
-

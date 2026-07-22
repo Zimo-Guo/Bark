@@ -4,6 +4,7 @@
 #pragma once
 
 #include "isaaclab/envs/manager_based_rl_env.h"
+#include "auto_circle.h"
 
 namespace isaaclab
 {
@@ -111,6 +112,15 @@ REGISTER_OBSERVATION(last_action)
 REGISTER_OBSERVATION(velocity_commands)
 {
     std::vector<float> obs(3);
+
+    if (auto_circle.enabled)
+    {
+        obs[0] = auto_circle.moving() ? auto_circle.speed : 0.0f;
+        obs[1] = 0.0f;
+        obs[2] = auto_circle.moving() ? auto_circle.yaw_speed : 0.0f;
+        return obs;
+    }
+
     auto & joystick = env->robot->data.joystick;
 
     const auto cfg = env->cfg["commands"]["base_velocity"]["ranges"];
