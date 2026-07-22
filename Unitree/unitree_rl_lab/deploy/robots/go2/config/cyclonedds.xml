@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CycloneDDS xmlns="" xmlns:xsi="" xsi:schemaLocation=" ">
+  <Domain id="any">
+    <General>
+      <Interfaces>
+        <NetworkInterface address="__AUTO_IP__" />
+      </Interfaces>
+      <AllowMulticast>spdp</AllowMulticast>
+      <DontRoute>true</DontRoute>
+    </General>
+  </Domain>
+</CycloneDDS>

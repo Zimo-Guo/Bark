@@ -1,0 +1,44 @@
+FSM:
+  _: # enabled fsms
+    Passive:
+      id: 1
+    FixStand:
+      id: 2
+    Velocity:
+      id: 3
+      type: RLBase
+    LieDown:
+      id: 4
+  Passive:
+    transitions: 
+      FixStand: LT + A.on_pressed
+    mode: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    kd: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+  FixStand:
+    transitions:
+      LieDown: LT + B.on_pressed
+      Velocity: start.on_pressed
+    kp: [60, 80, 80, 60, 80, 80, 60, 80, 80, 60, 80, 80]
+    kd: [5, 4, 4, 5, 4, 4, 5, 4, 4, 5, 4, 4]
+    ts: [0, 1, 2]
+    qs: [
+      [],
+      [-0.1, 1.36, -2.65, 0.1, 1.36, -2.65, -0.1, 1.31, -2.82, 0.1, 1.31, -2.82],
+      [-0.1, 0.8, -1.5, 0.1, 0.8, -1.5, -0.1, 1.0, -1.5, .1, 1.0, -1.5],
+    ]
+  Velocity:
+    transitions:
+      Passive: LT + B.on_pressed
+      FixStand: LT + A.on_pressed
+    policy_dir: config/policy/velocity
+    bad_orientation_limit_angle: 3.0
+  LieDown:
+    kp: [60, 80, 80, 60, 80, 80, 60, 80, 80, 60, 80, 80]
+    kd: [5, 4, 4, 5, 4, 4, 5, 4, 4, 5, 4, 4]
+    ts: [0, 2, 3]
+    qs: [
+      [],
+      [-0.1, 1.36, -2.65, 0.1, 1.36, -2.65, -0.1, 1.31, -2.82, 0.1, 1.31, -2.82],
+      [-0.129, 1.226, -2.725, 0.129, 1.226, -2.725, -0.479, 1.248, -2.724, 0.479, 1.248, -2.724]
+    ]
+    
