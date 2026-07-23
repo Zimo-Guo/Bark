@@ -113,6 +113,14 @@ REGISTER_OBSERVATION(velocity_commands)
 {
     std::vector<float> obs(3);
 
+    // A locomotion FSM state may provide its own velocity command. This lets
+    // AutoCircle and joystick Velocity share the same policy while keeping
+    // their command sources separate.
+    if (env->cfg["fixed_velocity_command"])
+    {
+        return env->cfg["fixed_velocity_command"].as<std::vector<float>>();
+    }
+
     if (auto_circle.enabled)
     {
         obs[0] = auto_circle.moving() ? auto_circle.speed : 0.0f;

@@ -7,6 +7,9 @@ FSM:
     Velocity:
       id: 3
       type: RLBase
+    AutoCircle:
+      id: 8
+      type: RLBase
     LieDown:
       id: 4
     Bow:
@@ -41,9 +44,21 @@ FSM:
     transitions:
       Passive: LT + B.on_pressed
       FixStand: LT + A.on_pressed
+      AutoCircle: RB + Y.on_pressed
       Bow: LB + X.on_pressed
       ABC: LB + Y.on_pressed
       Jumping: LB + A.on_pressed
+    policy_dir: config/policy/velocity
+    bad_orientation_limit_angle: 3.0
+  AutoCircle:
+    transitions:
+      Passive: LT + B.on_pressed
+      FixStand: LT + A.on_pressed
+      Velocity: RB + X.on_pressed
+    # [forward velocity (m/s), lateral velocity (m/s), yaw rate (rad/s)]
+    # For a circle: yaw rate = forward velocity / radius. A negative yaw rate
+    # turns in the opposite direction.
+    fixed_velocity_command: [0.7, 0.0, 0.7]
     policy_dir: config/policy/velocity
     bad_orientation_limit_angle: 3.0
   LieDown:

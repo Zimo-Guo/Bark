@@ -9,8 +9,24 @@ State_RLBase::State_RLBase(int state_mode, std::string state_string)
     auto cfg = param::config["FSM"][state_string];
     auto policy_dir = param::parser_policy_dir(cfg["policy_dir"].as<std::string>());
 
+    auto env_cfg = YAML::LoadFile(policy_dir / "params" / "deploy.yaml");
+    if (cfg["fixed_velocity_command"])
+    {
+        const auto command = cfg["fixed_velocity_command"].as<std::vector<float>>();
+        if (command.size() != 3)
+        {
+            throw std::invalid_argument(
+                "FSM state '" + state_string +
+                "': fixed_velocity_command must contain [vx, vy, yaw_rate]");
+        }
+        env_cfg["fixed_velocity_command"] = command;
+        spdlog::info(
+            "FSM State_{} uses fixed velocity [{:.3f}, {:.3f}, {:.3f}]",
+            state_string, command[0], command[1], command[2]);
+    }
+
     env = std::make_unique<isaaclab::ManagerBasedRLEnv>(
-        YAML::LoadFile(policy_dir / "params" / "deploy.yaml"),
+        env_cfg,
         std::make_shared<unitree::BaseArticulation<LowState_t::SharedPtr>>(FSMState::lowstate)
     );
     env->alg = std::make_unique<isaaclab::OrtRunner>(policy_dir / "exported" / "policy.onnx");

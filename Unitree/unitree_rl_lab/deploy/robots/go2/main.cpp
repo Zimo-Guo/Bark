@@ -3,8 +3,12 @@
 #include "FSM/State_FixStand.h"
 #include "FSM/State_RLBase.h"
 #include "FSM/State_LieDown.h"
+#if __has_include("FSM/State_Bow.h")
 #include "FSM/State_Bow.h"
+#endif
+#if __has_include("FSM/State_Interpolation.h")
 #include "FSM/State_Interpolation.h"
+#endif
 
 std::unique_ptr<LowCmd_t> FSMState::lowcmd = nullptr;
 std::shared_ptr<LowState_t> FSMState::lowstate = nullptr;
@@ -56,14 +60,36 @@ int main(int argc, char** argv)
 
     init_fsm_state();
 
+    // Keep locally configured optional states from preventing the core
+    // controller from starting when their implementation is not installed.
+    auto fsm_cfg = YAML::Clone(param::config["FSM"]);
+    std::vector<std::string> unavailable_states;
+    for (auto it = fsm_cfg["_"].begin(); it != fsm_cfg["_"].end(); ++it)
+    {
+        const auto state_name = it->first.as<std::string>();
+        const auto state_type = it->second["type"]
+            ? it->second["type"].as<std::string>() : state_name;
+        if (!getFsmMap().count("State_" + state_type))
+        {
+            unavailable_states.push_back(state_name);
+        }
+    }
+    for (const auto & state_name : unavailable_states)
+    {
+        spdlog::warn("Skipping unavailable optional FSM state {}", state_name);
+        fsm_cfg["_"].remove(state_name);
+    }
+
     // Initialize FSM
-    auto fsm = std::make_unique<CtrlFSM>(param::config["FSM"],
+    auto fsm = std::make_unique<CtrlFSM>(fsm_cfg,
         &FSMState::lowstate->rx_count,
         &FSMState::lowcmd->tx_count);
     fsm->start();
 
     std::cout << "Press [L2 + A] to enter FixStand mode.\n";
     std::cout << "And then press [Start] to start controlling the robot.\n";
+    std::cout << "In Velocity, press [RB + Y] to start automatic circle.\n";
+    std::cout << "In AutoCircle, press [RB + X] to return to joystick control.\n";
 
     while (true)
     {
