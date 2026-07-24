@@ -54,8 +54,10 @@ int main(int argc, char **argv)
     // Only load the states required for the automatic circle. This keeps the
     // demo independent of optional gesture states.
     auto cfg = YAML::Clone(param::config["FSM"]);
-    cfg["_"].remove("Bow");
-    cfg["_"].remove("ABC");
+    cfg["_"].remove("BowSoft");
+    cfg["_"].remove("BowMedium");
+    cfg["_"].remove("BowFirm");
+    cfg["_"].remove("BowStrong");
     cfg["_"].remove("Jumping");
     spdlog::info("Creating automatic-circle FSM...");
 
