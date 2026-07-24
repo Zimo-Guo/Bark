@@ -88,6 +88,9 @@ int main(int argc, char** argv)
 
     std::cout << "Press [L2 + A] to enter FixStand mode.\n";
     std::cout << "And then press [Start] to start controlling the robot.\n";
+    std::cout << "Bow force tests from FixStand: [LB+X] Soft, [LB+Y] Medium, "
+                 "[LB+B] Firm, [RB+B] Strong.\n";
+    std::cout << "Test in that order. [LT+B] immediately enters Passive.\n";
     std::cout << "In Velocity, press [RB + Y] to start automatic circle.\n";
     std::cout << "In AutoCircle, press [RB + X] to return to joystick control.\n";
 

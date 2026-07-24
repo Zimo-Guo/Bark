@@ -12,10 +12,17 @@ FSM:
       type: RLBase
     LieDown:
       id: 4
-    Bow:
+    BowSoft:
       id: 5
-    ABC:
+      type: Bow
+    BowMedium:
       id: 6
+      type: Interpolation
+    BowFirm:
+      id: 9
+      type: Interpolation
+    BowStrong:
+      id: 10
       type: Interpolation
     Jumping:
       id: 7
@@ -29,8 +36,10 @@ FSM:
     transitions:
       LieDown: LT + B.on_pressed
       Velocity: start.on_pressed
-      Bow: LB + X.on_pressed
-      ABC: LB + Y.on_pressed
+      BowSoft: LB + X.on_pressed
+      BowMedium: LB + Y.on_pressed
+      BowFirm: LB + B.on_pressed
+      BowStrong: RB + B.on_pressed
       Jumping: LB + A.on_pressed
     kp: [60, 80, 80, 60, 80, 80, 60, 80, 80, 60, 80, 80]
     kd: [5, 4, 4, 5, 4, 4, 5, 4, 4, 5, 4, 4]
@@ -45,9 +54,6 @@ FSM:
       Passive: LT + B.on_pressed
       FixStand: LT + A.on_pressed
       AutoCircle: RB + Y.on_pressed
-      Bow: LB + X.on_pressed
-      ABC: LB + Y.on_pressed
-      Jumping: LB + A.on_pressed
     policy_dir: config/policy/velocity
     bad_orientation_limit_angle: 3.0
   AutoCircle:
@@ -72,54 +78,70 @@ FSM:
       [0.0, 1.36, -2.65, 0.0, 1.36, -2.65, 0.0, 1.31, -2.82, 0.0, 1.31, -2.82],
       [0.0, 1.27, -2.83, 0.0, 1.27, -2.83, -0.35, 1.30, -2.82, 0.35, 1.30, -2.82]
     ]
-  Bow:
+  # Four progressively stiffer versions of the same motion. Always test in
+  # order from BowSoft to BowStrong. The original motion moved between two
+  # large poses in only 0.04 s; this shared trajectory deliberately slows that
+  # section down to reduce the backward impulse.
+  BowSoft:
     transitions:
       FixStand: LT + A.on_pressed
-    kp: [100, 80, 80, 100, 80, 80, 100, 80, 80, 100, 80, 80]
-    kd: [6, 4, 4, 6, 4, 4, 6, 4, 4, 6, 4, 4]
-    ts: [0, 1, 1.2, 1.35, 1.39, 3.5, 4, 4.5, 5, 5.5]
-    qs: [
-    
+      Passive: LT + B.on_pressed
+    kp: [45, 36, 36, 45, 36, 36, 45, 36, 36, 45, 36, 36]
+    kd: [3.0, 2.5, 2.5, 3.0, 2.5, 2.5, 3.0, 2.5, 2.5, 3.0, 2.5, 2.5]
+    max_abs_pitch_deg: 75
+    max_abs_roll_deg: 45
+    max_angular_speed: 2.5
+    ts: &bow_test_ts [0, 1.5, 2.3, 3.2, 4.2, 6.0, 7.0, 8.0, 9.0, 10.0]
+    qs: &bow_test_qs [
       [],
-      # Step 1: 
+      # Step 1:
       [ 0.0, 1.36, -2.65, 0.0, 1.36, -2.65, 0.0, 1.31, -2.82, 0.0, 1.31, -2.82],
-      # Step 2: 
+      # Step 2:
       [ 0.0, 1.27, -2.83, 0.0, 1.27, -2.83, 0.0, 1.0, -2.31, 0.0, 1.0, -2.31],
-      # Step 3: 
+      # Step 3:
       [ 0.0, 0.21, -0.84,  0.0, 0.21, -0.84, 0.0, 1.5, -2.46, 0.0, 1.5, -2.46],
-      # Step 4: 
+      # Step 4:
       [ 0, 1.26, -1.21,  0, 1.26, -1.21, 0.0, 2.9, -2.56, 0.0, 2.9, -2.56],
-      [ 0.68, 0.3, -0.84, 0.11, 0.3, -0.84, 0.10, 2.90, -2.60, 0.10, 2.90, -2.60],
-      # Step 5: 
-      [ 0.50, 0.20, -1.75, -0.50, 0.20, -1.75, 0.17, 2.90, -2.60, 0.17, 2.90, -2.60], 
-      [ 0.21, -0.03, -1.65, -0.21, -0.03, -1.65, 0.17, 2.90, -2.60, 0.17, 2.90, -2.60], 
-      [ -0.33, 0.24, -1.01, 0.33, 0.24, -1.01, 0.17, 2.90, -2.60, 0.17, 2.90, -2.60],  
+      [ 0.68, 0.3, -0.84, -0.68, 0.3, -0.84, 0.10, 2.90, -2.60, 0.10, 2.90, -2.60],
+      # Step 5:
+      [ 0.50, 0.20, -1.75, -0.50, 0.20, -1.75, 0.17, 2.90, -2.60, 0.17, 2.90, -2.60],
+      [ 0.21, -0.03, -1.65, -0.21, -0.03, -1.65, 0.17, 2.90, -2.60, 0.17, 2.90, -2.60],
+      [ -0.33, 0.24, -1.01, 0.33, 0.24, -1.01, 0.17, 2.90, -2.60, 0.17, 2.90, -2.60],
       [ 0.33, 0.87, -1.00, -0.33, 0.87, -1.00, 0.17, 2.90, -2.60, 0.17, 2.90, -2.60],
-    ] 
-  ABC:
+    ]
+  BowMedium:
     transitions:
       FixStand: LT + A.on_pressed
-    kp: [100, 80, 80, 100, 80, 80, 100, 80, 80, 100, 80, 80]
-    kd: [6, 4, 4, 6, 4, 4, 6, 4, 4, 6, 4, 4]
-    ts: [0, 1, 1.2, 1.35, 1.39, 3.5, 4, 4.5, 5, 5.5]
-    qs: [
-    
-      [],
-      # Step 1: 
-      [ 0.0, 1.36, -2.65, 0.0, 1.36, -2.65, 0.0, 1.31, -2.82, 0.0, 1.31, -2.82],
-      # Step 2: 
-      [ 0.0, 1.27, -2.83, 0.0, 1.27, -2.83, 0.0, 1.0, -2.31, 0.0, 1.0, -2.31],
-      # Step 3: 
-      [ 0.0, 0.21, -0.84,  0.0, 0.21, -0.84, 0.0, 1.5, -2.46, 0.0, 1.5, -2.46],
-      # Step 4: 
-      [ 0, 1.26, -1.21,  0, 1.26, -1.21, 0.0, 2.9, -2.56, 0.0, 2.9, -2.56],
-      [ 0.68, 0.3, -0.84, 0.11, 0.3, -0.84, 0.10, 2.90, -2.60, 0.10, 2.90, -2.60],
-      # Step 5: 
-      [ 0.50, 0.20, -1.75, -0.50, 0.20, -1.75, 0.17, 2.90, -2.60, 0.17, 2.90, -2.60], 
-      [ 0.21, -0.03, -1.65, -0.21, -0.03, -1.65, 0.17, 2.90, -2.60, 0.17, 2.90, -2.60], 
-      [ -0.33, 0.24, -1.01, 0.33, 0.24, -1.01, 0.17, 2.90, -2.60, 0.17, 2.90, -2.60],  
-      [ 0.33, 0.87, -1.00, -0.33, 0.87, -1.00, 0.17, 2.90, -2.60, 0.17, 2.90, -2.60],
-    ] 
+      Passive: LT + B.on_pressed
+    kp: [60, 48, 48, 60, 48, 48, 60, 48, 48, 60, 48, 48]
+    kd: [4, 3, 3, 4, 3, 3, 4, 3, 3, 4, 3, 3]
+    max_abs_pitch_deg: 75
+    max_abs_roll_deg: 45
+    max_angular_speed: 2.5
+    ts: *bow_test_ts
+    qs: *bow_test_qs
+  BowFirm:
+    transitions:
+      FixStand: LT + A.on_pressed
+      Passive: LT + B.on_pressed
+    kp: [75, 60, 60, 75, 60, 60, 75, 60, 60, 75, 60, 60]
+    kd: [5, 3.5, 3.5, 5, 3.5, 3.5, 5, 3.5, 3.5, 5, 3.5, 3.5]
+    max_abs_pitch_deg: 75
+    max_abs_roll_deg: 45
+    max_angular_speed: 2.5
+    ts: *bow_test_ts
+    qs: *bow_test_qs
+  BowStrong:
+    transitions:
+      FixStand: LT + A.on_pressed
+      Passive: LT + B.on_pressed
+    kp: [90, 72, 72, 90, 72, 72, 90, 72, 72, 90, 72, 72]
+    kd: [5.5, 4, 4, 5.5, 4, 4, 5.5, 4, 4, 5.5, 4, 4]
+    max_abs_pitch_deg: 75
+    max_abs_roll_deg: 45
+    max_angular_speed: 2.5
+    ts: *bow_test_ts
+    qs: *bow_test_qs
   Jumping:
     transitions:
       FixStand: LT + A.on_pressed
